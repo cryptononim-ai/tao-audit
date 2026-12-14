@@ -1,0 +1,47 @@
+TaoAudit — Bittensor consensus-anomaly auditor (Track 2)
+
+$ python3 -m tao_audit audit examples/sample_snapshot.json --prev examples/sample_snapshot_prev.json
+# TaoAudit — subnet 999 @ block 100360
+
+**Health score: 58/100** · 64 neurons · 10 validators · captured SYNTHETIC-DEMO
+
+## Findings
+
+- **[HIGH] WEIGHT_COPY_CLUSTER** — 3 validators share near-identical weight vectors (cosine>=0.98): UIDs [2, 3, 4]. Consistent with weight-copying / coordinated voting; verify before accusing — small miner sets can coincide.
+
+- **[HIGH] HOTKEY_REPLACEMENT** — UIDs changed hotkey between snapshots (slot takeover / deregistration churn): [40].
+
+- **[MEDIUM] STAKE_CONCENTRATION** — Stake HHI 0.177 (>=0.15): moderately concentrated stake.
+
+- **[MEDIUM] INACTIVE_VALIDATORS** — Inactive validators still holding stake: UIDs [9].
+
+- **[LOW] FROZEN_WEIGHTS** — Validators with byte-identical weights vs previous snapshot: UIDs [2, 3, 4, 5].
+
+## Concentration
+
+| metric | value |
+|---|---|
+| stake HHI | 0.176831 |
+| emission HHI | 0.020438 |
+| top-10 stake share | 98.9% |
+| top-10 emission share | 31.0% |
+
+
+$ python3 examples/export_snapshot.py --netuid 1 --network test > snapshot.json  # SDK v11, live
+$ python3 -m tao_audit audit examples/live_testnet_snapshot.json | head -8
+# TaoAudit — subnet 1 @ block 8659795
+
+**Health score: 80/100** · 256 neurons · 129 validators · captured 2026-12-14T15:21:55Z
+
+## Findings
+
+- **[MEDIUM] STAKE_CONCENTRATION** — Stake HHI 0.247 (>=0.15): moderately concentrated stake.
+
+
+$ python3 -m tao_audit audit snapshot.json --fail-on medium; echo exit=$?  # CI gate
+CI GATE: finding >= medium
+exit=2
+
+$ python3 -m unittest discover -s tests
+Ran 13 tests in 0.016s
+OK
